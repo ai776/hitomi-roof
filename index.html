@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>人見屋根店 | つづく、よいもの 創業 慶応二年</title>
+  <style>
+    :root {
+      --primary: #1a365d;
+      --accent: #c05621;
+      --text: #333333;
+      --bg-light: #f9f9f9;
+      --white: #ffffff;
+      --border: #e2e8f0;
+      --transition: 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity var(--transition), transform var(--transition);
+    }
+
+    .fade-in.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in {
+        transition: none;
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 16px 32px;
+      background: var(--accent);
+      color: var(--white);
+      border-radius: 4px;
+      font-weight: bold;
+      text-align: center;
+      transition: background 0.3s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn:hover {
+      background: #a04618;
+    }
+
+    header {
+      background: var(--white);
+      padding: 16px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+    }
+
+    .hero {
+      position: relative;
+      height: 80vh;
+      min-height: 600px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #e0e0e0;
+      overflow: hidden;
+    }
+
+    .hero-img-placeholder {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.6;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 40px;
+      border-radius: 8px;
+      max-width: 800px;
+      width: 90%;
+    }
+
+    .hero-catch {
+      font-size: 2.5rem;
+      color: var(--primary);
+      margin-bottom: 16px;
+      font-weight: bold;
+    }
+
+    .hero-sub {
+      font-size: 1.2rem;
+      margin-bottom: 32px;
+    }
+
+    .stats-container {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+      gap: 16px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 2rem;
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+    }
+
+    .cta-group {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    section {
+      padding: 80px 5%;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2rem;
+      color: var(--primary);
+      margin-bottom: 48px;
+    }
+
+    .works {
+      background: var(--bg-light);
+    }
+
+    .case-card {
+      background: var(--white);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      margin-bottom: 40px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .ba-slider {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #ccc;
+      overflow: hidden;
+    }
+
+    .ba-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .ba-img.after {
+      z-index: 1;
+    }
+
+    .ba-img.before {
+      z-index: 2;
+      clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%);
+    }
+
+    .ba-slider-input {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      opacity: 0;
+      cursor: ew-resize;
+    }
+
+    .ba-slider-line {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 4px;
+      height: 100%;
+      background: var(--white);
+      z-index: 2;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .ba-slider-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      background: var(--white);
+      border-radius: 50%;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      pointer-events: none;
+    }
+
+    .ba-labels {
+      position: absolute;
+      top: 16px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .ba-label {
+      background: rgba(0,0,0,0.6);
+      color: var(--white);
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+
+    .case-details {
+      padding: 32px;
+    }
+
+    .case-title {
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+      color: var(--primary);
+    }
+
+    .case-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta-item {
+      font-size: 0.9rem;
+      background: var(--bg-light);
+      padding: 6px 12px;
+      border-radius: 4px;
+    }
+
+    .case-body h4 {
+      margin-top: 16px;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    .placeholder {
+      background-color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-weight: bold;
+    }
+
+    .contact {
+      background: var(--primary);
+      color: var(--white);
+    }
+
+    .contact .section-title {
+      color: var(--white);
+    }
+
+    .contact-container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--white);
+      color: var(--text);
+      padding: 40px;
+      border-radius: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 1rem;
+    }
+
+    textarea.form-control {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .contact-info {
+      text-align: center;
+      margin-top: 32px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .phone-number {
+      font-size: 2rem;
+      color: var(--accent);
+      font-weight: bold;
+      margin: 8px 0;
+    }
+
+    .trust-badge {
+      display: inline-block;
+      background: #e6fffa;
+      color: #047481;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .hero-catch { font-size: 1.8rem; }
+      .stat-num { font-size: 1.5rem; }
+      .case-details { padding: 24px; }
+      .contact-container { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">人見屋根店</div>
+    <div class="nav-links">
+      <a href="#works" style="margin-right: 20px;">施工実績</a>
+      <a href="#contact" class="btn" style="padding: 8px 16px;">無料見積もり</a>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="hero-img-placeholder placeholder">
+      images/hero-bg.jpg (瓦屋根の美しい風景)
+    </div>
+    <div class="hero-content fade-in">
+      <h1 class="hero-catch">つづく、よいもの<br>創業 慶応二年</h1>
+      <p class="hero-sub">京都・大津・高槻で150年以上、地域の皆様の屋根を守り続けています。</p>
+      <div class="stats-container">
+        <div class="stat-item">
+          <div class="stat-num"><span class="count-up" data-target="150">0</span>年以上</div>
+          <div class="stat-label">の信頼と実績</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num"><span class="count-up" data-target="5.0">0.0</span></div>
+          <div class="stat-label">Google口コミ評価</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num"><span class="count-up" data-target="6">0</span>店舗</div>
+          <div class="stat-label">京都・大津・高槻</div>
+        </div>
+      </div>
+
+      <div class="cta-group">
+        <a href="#contact" class="btn">長く安心して住みたい<br><small>品質重視のご相談</small></a>
+        <a href="#contact" class="btn" style="background: #4a5568;">必要な範囲で直したい<br><small>価格重視のご相談</small></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="works" id="works">
+    <h2 class="section-title fade-in">施工実績</h2>
+
+    <article class="case-card fade-in">
+      <div class="ba-slider">
+        <div class="placeholder ba-img after">images/works-01-after.jpg (施工後)</div>
+        <div class="placeholder ba-img before">images/works-01-before.jpg (施工前)</div>
+        <div class="ba-slider-line"></div>
+        <div class="ba-slider-btn">↔</div>
+        <div class="ba-labels">
+          <span class="ba-label">施工前</span>
+          <span class="ba-label">施工後</span>
+        </div>
+        <input type="range" min="0" max="100" value="50" class="ba-slider-input">
+      </div>
+      <div class="case-details">
+        <h3 class="case-title">経年劣化した瓦屋根の全面葺き替え工事</h3>
+        <div class="case-meta">
+          <span class="meta-item">施工内容: 葺き替え</span>
+          <span class="meta-item">工期: 約14日</span>
+          <span class="meta-item">築年数: 約40年</span>
+        </div>
+        <div class="case-body">
+          <h4>施主様のお悩み</h4>
+          <p>雨漏りが発生しており、瓦のズレや割れも目立ってきたため、全面的な葺き替えをご検討されていました。</p>
+          <h4>人見屋根店からのご提案・施工のポイント</h4>
+          <p>ドローンによる詳細点検で屋根全体の状態を把握し、下地から丁寧に補修した上で高品質な瓦を使用して葺き替えを実施しました。</p>
+          <h4>お客様の声</h4>
+          <p>「ドローンでの点検映像を見せていただき、状態がよく分かりました。職人さんの挨拶も丁寧で、安心してお任せできました。」</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="case-card fade-in">
+      <div class="ba-slider">
+        <div class="placeholder ba-img after">images/works-02-after.jpg (施工後)</div>
+        <div class="placeholder ba-img before">images/works-02-before.jpg (施工前)</div>
+        <div class="ba-slider-line"></div>
+        <div class="ba-slider-btn">↔</div>
+        <div class="ba-labels">
+          <span class="ba-label">施工前</span>
+          <span class="ba-label">施工後</span>
+        </div>
+        <input type="range" min="0" max="100" value="50" class="ba-slider-input">
+      </div>
+      <div class="case-details">
+        <h3 class="case-title">スレート屋根へのカバー工法（重ね葺き）</h3>
+        <div class="case-meta">
+          <span class="meta-item">施工内容: カバー工法</span>
+          <span class="meta-item">工期: 約7日</span>
+          <span class="meta-item">築年数: 約25年</span>
+        </div>
+        <div class="case-body">
+          <h4>施主様のお悩み</h4>
+          <p>色褪せと苔の発生が気になり、費用を抑えつつ長持ちする改修をご希望でした。</p>
+          <h4>人見屋根店からのご提案・施工のポイント</h4>
+          <p>既存の屋根材を撤去せず、その上から新しい防水シートと軽量な金属屋根材を被せる「カバー工法」をご提案。廃材が出ないため費用と工期を抑えられました。</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="contact" id="contact">
+    <h2 class="section-title fade-in">お問い合わせ・無料お見積もり</h2>
+    <div class="contact-container fade-in">
+      <p style="text-align: center; margin-bottom: 24px;">屋根の点検、お見積もりは無料です。しつこい営業活動は一切行いませんので、お気軽にご相談ください。</p>
+
+      <form action="#" method="POST">
+        <div class="form-group">
+          <label for="name">お名前</label>
+          <input type="text" id="name" class="form-control" placeholder="例：山田 太郎" required>
+        </div>
+        <div class="form-group">
+          <label for="phone">電話番号</label>
+          <input type="tel" id="phone" class="form-control" placeholder="例：075-XXX-XXXX" required>
+        </div>
+        <div class="form-group">
+          <label for="address">住所（施工場所）</label>
+          <input type="text" id="address" class="form-control" placeholder="例：京都府京都市..." required>
+        </div>
+        <div class="form-group">
+          <label for="message">ご相談内容・気になる症状</label>
+          <textarea id="message" class="form-control" placeholder="雨漏りしている、見積もりが欲しい、などお気軽にご記入ください。"></textarea>
+        </div>
+        <div style="text-align: center;">
+          <button type="submit" class="btn" style="width: 100%; max-width: 300px;">無料で相談する</button>
+        </div>
+      </form>
+
+      <div class="contact-info">
+        <p>お電話でのご相談はこちら</p>
+        <div class="phone-number">0120-XXX-XXX</div>
+        <p>営業時間：9:00〜18:00（定休日：水曜・日曜）</p>
+        <div class="trust-badge">対応エリア：京都・大津・高槻周辺</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const observerOptions = {
+        threshold: 0.1
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+
+            const countElements = entry.target.querySelectorAll('.count-up');
+            countElements.forEach(el => startCountUp(el));
+
+            observer.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      document.querySelectorAll('.fade-in').forEach(elem => {
+        observer.observe(elem);
+      });
+
+      function startCountUp(element) {
+        if(element.classList.contains('counted')) return;
+        element.classList.add('counted');
+
+        const target = parseFloat(element.getAttribute('data-target'));
+        const duration = 2000;
+        const frameRate = 30;
+        const totalFrames = Math.round((duration / 1000) * frameRate);
+        let frame = 0;
+
+        const isFloat = target % 1 !== 0;
+
+        const counter = setInterval(() => {
+          frame++;
+          const progress = frame / totalFrames;
+          const current = target * progress;
+
+          if (isFloat) {
+            element.innerText = current.toFixed(1);
+          } else {
+            element.innerText = Math.floor(current);
+          }
+
+          if (frame === totalFrames) {
+            clearInterval(counter);
+            element.innerText = isFloat ? target.toFixed(1) : target;
+          }
+        }, 1000 / frameRate);
+      }
+
+      const sliders = document.querySelectorAll('.ba-slider');
+      sliders.forEach(slider => {
+        const input = slider.querySelector('.ba-slider-input');
+        const beforeImg = slider.querySelector('.ba-img.before');
+        const line = slider.querySelector('.ba-slider-line');
+        const btn = slider.querySelector('.ba-slider-btn');
+
+        input.addEventListener('input', (e) => {
+          const val = e.target.value;
+          beforeImg.style.clipPath = `polygon(0 0, ${val}% 0, ${val}% 100%, 0 100%)`;
+          line.style.left = `${val}%`;
+          btn.style.left = `${val}%`;
+        });
+      });
+    });
+  </script>
+</body>
+</html>
